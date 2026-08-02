@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Tahfidz & Mutun</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-main: #080f1e;
+    --bg-card: #0f1f3d;
+    --bg-card2: #111827;
+    --bg-input: #1a2a4a;
+    --text-main: #e8f0ff;
+    --text-muted: #7a90b8;
+    --blue-primary: #2563eb;
+    --blue-hover: #1d4ed8;
+    --cyan: #06b6d4;
+    --cyan-dim: #0e7490;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --border: #1e3355;
+    --border-bright: #2a4a7f;
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 60px;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(37,99,235,0.12) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 100%, rgba(6,182,212,0.08) 0%, transparent 60%);
+}
+
+/* ======= NAVBAR ======= */
+.navbar {
+    background: rgba(8,15,30,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-brand {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--cyan);
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-brand-icon {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--blue-primary), var(--cyan));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+}
+
+.nav-links { display: flex; gap: 8px; }
+
+.nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 7px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.82rem;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+}
+
+.nav-btn.active, .nav-btn:hover {
+    background: var(--blue-primary);
+    color: white;
+    border-color: var(--blue-primary);
+    box-shadow: 0 0 16px rgba(37,99,235,0.35);
+}
+
+/* ======= CONTAINER ======= */
+.container {
+    max-width: 1000px;
+    margin: 28px auto;
+    padding: 0 16px;
+}
+
+/* ======= PAGE SWITCH ======= */
+.page-content { display: none; }
+.page-content.active { display: block; }
+
+/* ======= SECTION HEADER ======= */
+.section-header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-top: 8px;
+}
+
+.section-header h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.section-header h2 span { color: var(--cyan); }
+
+.section-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ======= CARD ======= */
+.card {
+    background: var(--bg-card);
+    padding: 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-title-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.card-title-icon.blue { background: rgba(37,99,235,0.2); color: #93c5fd; }
+.card-title-icon.cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
+.card-title-icon.green { background: rgba(16,185,129,0.15); color: var(--green); }
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.card-header-row .card-title { margin-bottom: 0; }
+
+/* ======= FORM ======= */
+.form-group { margin-bottom: 14px; }
+
+label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-family: 'Outfit', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(6,182,212,0.12);
+}
+
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a90b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+@media (min-width: 640px) {
+    .row-2 { grid-template-columns: 1fr 1fr; }
+    .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .row-4 { grid-template-columns: 3fr 1fr; }
+}
+
+/* ======= BUTTONS ======= */
+button { cursor: pointer; border: none; border-radius: var(--radius-sm); font-family: 'Outfit', sans-serif; font-weight: 600; transition: all 0.2s; }
+
+.btn-primary {
+    background: var(--blue-primary);
+    color: white;
+    padding: 11px 22px;
+    font-size: 0.88rem;
+    letter-spacing: 0.2px;
+}
+.btn-primary:hover { background: var(--blue-hover); box-shadow: 0 4px 16px rgba(37,99,235,0.4); transform: translateY(-1px); }
+
+.btn-cyan {
+    background: linear-gradient(135deg, var(--cyan), #0ea5e9);
+    color: #020f1e;
+    padding: 9px 18px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.btn-cyan:hover { box-shadow: 0 4px 14px rgba(6,182,212,0.4); transform: translateY(-1px); }
+
+.btn-green {
+    background: linear-gradient(135deg, #059669, var(--green));
+    color: white;
+    padding: 9px 18px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.btn-green:hover { box-shadow: 0 4px 14px rgba(16,185,129,0.35); transform: translateY(-1px); }
+
+.btn-gray {
+    background: var(--bg-input);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 11px 22px;
+    font-size: 0.88rem;
+}
+.btn-gray:hover { color: var(--text-main); border-color: var(--border-bright); }
+
+.btn-edit {
+    background: rgba(245,158,11,0.15);
+    color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    margin-right: 4px;
+    border-radius: 6px;
+}
+.btn-edit:hover { background: rgba(245,158,11,0.25); }
+
+.btn-danger {
+    background: rgba(239,68,68,0.12);
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.25);
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+}
+.btn-danger:hover { background: rgba(239,68,68,0.22); }
+
+.btn-group { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.hidden { display: none !important; }
+
+/* ======= TABLE ======= */
+.table-responsive { overflow-x: auto; border-radius: var(--radius-sm); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 700px; }
+
+thead tr { background: rgba(37,99,235,0.08); border-bottom: 1px solid var(--border-bright); }
+
+th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(30,51,85,0.6);
+    color: var(--text-main);
+    vertical-align: middle;
+}
+
+tbody tr:hover { background: rgba(37,99,235,0.05); }
+tbody tr:last-child td { border-bottom: none; }
+
+.td-mono { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--text-muted); }
+
+/* ======= BADGES ======= */
+.badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.badge-quran { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid rgba(37,99,235,0.3); }
+.badge-mutun { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+.badge-lancar { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.badge-kurang { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+.badge-ulang { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+/* ======= SANTRI GRID ======= */
+.santri-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+}
+
+.santri-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.santri-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(6,182,212,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.santri-card:hover {
+    border-color: var(--cyan-dim);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(6,182,212,0.12);
+}
+
+.santri-card:hover::after { opacity: 1; }
+
+.santri-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.santri-avatar {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue-primary), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+}
+
+.santri-card-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+
+.capaian-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.capaian-pill {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    text-align: center;
+}
+
+.capaian-pill .cp-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+}
+
+.capaian-pill .cp-val {
+    font-size: 1rem;
+    font-weight: 800;
+    font-family: 'DM Mono', monospace;
+    color: var(--cyan);
+}
+
+.capaian-pill .cp-unit {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.santri-card-footer {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    text-align: right;
+    letter-spacing: 0.3px;
+}
+
+/* ======= SEARCH ======= */
+.search-wrap {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.search-wrap input {
+    padding-left: 40px;
+    background: var(--bg-card);
+    border-color: var(--border);
+}
+
+.search-wrap::before {
+    content: '';
+    position: absolute;
+    left: 13px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237a90b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") center/contain no-repeat;
+    pointer-events: none;
+}
+
+/* ======= TOAST ======= */
+#toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    color: var(--text-main);
+    padding: 12px 20px 12px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: all 0.3s ease;
+    z-index: 999;
+    max-width: 320px;
+    pointer-events: none;
+}
+
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+#toast.success .toast-dot { background: var(--green); }
+#toast.error .toast-dot { background: var(--red); }
+#toast.info .toast-dot { background: var(--cyan); }
+
+/* ======= MODAL ======= */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 780px;
+    margin: 40px auto;
+    position: relative;
+    animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(16px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-close {
+    position: absolute;
+    right: 18px; top: 16px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-family: sans-serif;
+}
+.modal-close:hover { background: var(--red); color: white; border-color: var(--red); }
+
+.modal-santri-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-avatar {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue-primary), var(--cyan));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 800; color: white;
+    flex-shrink: 0;
+}
+
+.modal-santri-name { font-size: 1.2rem; font-weight: 800; }
+.modal-santri-date { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+
+.modal-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-stat {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+}
+
+.modal-stat.quran { background: rgba(37,99,235,0.1); border-color: rgba(37,99,235,0.25); }
+.modal-stat.mutun { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.25); }
+
+.modal-stat .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.modal-stat.quran .stat-val { font-size: 1.5rem; font-weight: 800; color: #93c5fd; font-family: 'DM Mono', monospace; }
+.modal-stat.mutun .stat-val { font-size: 1.5rem; font-weight: 800; color: #c4b5fd; font-family: 'DM Mono', monospace; }
+.modal-stat .stat-unit { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-left: 4px; }
+
+.modal-riwayat-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 12px;
+}
+
+.modal-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+/* ======= EMPTY STATE ======= */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.4;
+}
+
+.empty-state p { font-size: 0.88rem; }
+
+/* ======= EXCEL BADGE ======= */
+.excel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.25);
+    color: var(--green);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+</style>
+</head>
+<body>
+
+<!-- ======= NAVBAR ======= -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-brand-icon">T</div>
+        Tahfidz &amp; Mutun System
+    </div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="switchPage('pageInput', this)">Input &amp; Riwayat</button>
+        <button class="nav-btn" onclick="switchPage('pageCapaian', this)">Capaian Santri</button>
+    </div>
+</nav>
+
+<!-- ======= HALAMAN 1: INPUT & RIWAYAT ======= -->
+<div id="pageInput" class="page-content active">
+<div class="container">
+
+    <!-- Kelola Santri -->
+    <div class="card">
+        <div class="card-title">
+            <div class="card-title-icon blue">S</div>
+            Kelola Data Santri
+        </div>
+        <div class="row row-4">
+            <div>
+                <label for="namaSantriBaru">Nama Santri Baru</label>
+                <input type="text" id="namaSantriBaru" placeholder="Ketik nama santri baru...">
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+                <button onclick="tambahSantriBaru()" class="btn-cyan" style="width:100%; padding:10px 16px;">+ Tambah Santri</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Input Setoran -->
+    <div class="card">
+        <div class="card-title">
+            <div class="card-title-icon cyan" id="formTitleIcon">+</div>
+            <span id="formTitle">Input Setoran Baru</span>
+        </div>
+
+        <form id="formZiyadah">
+            <input type="hidden" id="editIndex" value="-1">
+
+            <div class="row row-2 form-group">
+                <div>
+                    <label>Nama Santri</label>
+                    <input type="text" id="santriInput" list="santriDatalist" placeholder="Ketik nama santri..." autocomplete="off" required>
+                    <datalist id="santriDatalist"></datalist>
+                </div>
+                <div>
+                    <label>Kategori Hafalan</label>
+                    <select id="kategori" onchange="toggleKategoriForm()">
+                        <option value="Al-Quran">Tahfidz Al-Qur'an</option>
+                        <option value="Mutun">Tahfidz Mutun Ilmiyyah</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row row-3 form-group">
+                <div>
+                    <label id="lblJudul">Surah / Halaman</label>
+                    <input type="text" id="judul" placeholder="Misal: An-Naba / Hal 582" required>
+                </div>
+                <div>
+                    <label id="lblCapaian">Range Ayat / Detail</label>
+                    <input type="text" id="capaianDetail" placeholder="Misal: 1 - 20" required>
+                </div>
+                <div>
+                    <label id="lblAngka">Total Ayat / Bait</label>
+                    <input type="number" id="jumlahAngka" placeholder="Misal: 20" min="1" required>
+                </div>
+            </div>
+
+            <div class="row row-2 form-group">
+                <div>
+                    <label>Kualitas Setoran</label>
+                    <select id="status">
+                        <option value="Lancar">Lancar</option>
+                        <option value="Kurang Lancar">Kurang Lancar</option>
+                        <option value="Perlu Ulang">Perlu Ulang</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Catatan Ustadz</label>
+                    <input type="text" id="catatan" placeholder="Catatan tajwid / syarah...">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" id="btnSubmit" class="btn-primary" style="flex:1;">Simpan Setoran</button>
+                <button type="button" id="btnBatalEdit" onclick="batalEdit()" class="btn-gray hidden">Batal Edit</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabel Riwayat -->
+    <div class="card">
+        <div class="card-header-row">
+            <div class="card-title" style="margin-bottom:0;">
+                <div class="card-title-icon green">R</div>
+                Riwayat Setoran Seluruh Kelas
+            </div>
+            <button onclick="exportExcelRiwayat()" class="btn-green">
+                Export Excel
+                <span class="excel-badge">.xlsx</span>
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nama Santri</th>
+                        <th>Kategori</th>
+                        <th>Surah / Kitab</th>
+                        <th>Capaian</th>
+                        <th>Status</th>
+                        <th>Catatan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="listSetoran">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<!-- ======= HALAMAN 2: CAPAIAN SANTRI ======= -->
+<div id="pageCapaian" class="page-content">
+<div class="container">
+
+    <div class="section-header">
+        <h2>Capaian <span>Hafalan Santri</span></h2>
+        <p>Klik kartu santri untuk melihat rincian riwayat lengkap</p>
+    </div>
+
+    <div class="search-wrap">
+        <input type="text" id="searchCapaianInput" onkeyup="filterSantriCapaian()" placeholder="Cari nama santri...">
+    </div>
+
+    <div class="santri-grid" id="santriGrid"></div>
+
+</div>
+</div>
+
+<!-- ======= MODAL DETAIL SANTRI ======= -->
+<div id="modalDetail" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <div id="modalBody"></div>
+        <div class="modal-footer">
+            <button onclick="exportExcelSantri()" class="btn-green">
+                Export Excel Santri
+                <span class="excel-badge">.xlsx</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ======= TOAST ======= -->
+<div id="toast">
+    <div class="toast-dot"></div>
+    <span id="toastMsg"></span>
+</div>
+
+<script>
+// ============================================================
+//  DATA AWAL & STORAGE
+// ============================================================
+const defaultSantriList = [
+    "Adam ardana","Adam Rijalul Haq","Adrian Ahsan Amrulloh",
+    "Ahmad Syawal Imam Alfatah","Akmal Muhammad Nafis","Alby Luthfy Al-Fachry",
+    "Alfar Ardinansyah Putra","Alvito Habib","Arya Pratama Putra Ramadhan",
+    "Asgi Rusdiyana","Azka Fikri Nazril Naufal","Azka Muhammad Darda",
+    "Brillian Al-Hafizh","Dede tezza alansori","Ezra Faiq Putra",
+    "Farhan Yassir","Fathir Bahagia Satriana Budianisyah","Fikri Kurniawan",
+    "Ilyas Muhammad Yasir","Iqbal Muammar Ibrahim","Irsyad Abidin",
+    "Keysan Naufal Fawwaz","Lakshay Vicky Melwani","Mahbub Abdul Muluk",
+    "Mohammad Hasbi Sidik","Muhamad Lutpi Alpiansyah","Muhammad Ihsan Madani",
+    "Muhammad Lukman Hakim","Muhammad Rizal Habiburrahman","Muhammad Syafiq Al-Kauhsar",
+    "Muhammad Vincent Ferdyana","Muhammad Wildan Nawawi","Muhhammad Ruby Al-Gausi Nugraha",
+    "Nadhif Muhammad Fadhian Habibi","Nazhmi Irfan Syamil","Raffasya Keanu Gibran",
+    "Rangga Diva Pratama","Tsaqif Hudzaifah Fikri","Zaidan Rifqi Sakha",
+    "Zaiyan Ziyad Zaini","Zufar Amanulloh Zain Suprianto","Zulfan Azhar Raihan"
+];
+
+let listSantri = JSON.parse(localStorage.getItem("tahfidzSantriList")) || defaultSantriList;
+if (!localStorage.getItem("tahfidzSantriList")) {
+    localStorage.setItem("tahfidzSantriList", JSON.stringify(listSantri));
+}
+
+let dataSetoran = JSON.parse(localStorage.getItem("tahfidzData")) || [];
+let _modalSantriNama = "";
+let _modalSantriRiwayat = [];
+
+// ============================================================
+//  TOAST NOTIFIKASI
+// ============================================================
+function showToast(msg, type = "success") {
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    toast.className = "";
+    toast.classList.add(type);
+    toastMsg.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+// ============================================================
+//  UTILITAS
+// ============================================================
+function getInitials(nama) {
+    const parts = nama.trim().split(" ");
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function getBadgeClass(status) {
+    if (status === "Lancar") return "badge-lancar";
+    if (status === "Kurang Lancar") return "badge-kurang";
+    return "badge-ulang";
+}
+
+function getTanggalHari() {
+    return new Date().toLocaleDateString("id-ID", {
+        day: "2-digit", month: "long", year: "numeric"
+    });
+}
+
+// ============================================================
+//  DATALIST SANTRI
+// ============================================================
+function populateSantriDatalist() {
+    const dl = document.getElementById("santriDatalist");
+    dl.innerHTML = "";
+    [...listSantri].sort().forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s;
+        dl.appendChild(opt);
+    });
+}
+
+// ============================================================
+//  TAMBAH SANTRI BARU
+// ============================================================
+function tambahSantriBaru() {
+    const inp = document.getElementById("namaSantriBaru");
+    const nama = inp.value.trim();
+    if (!nama) { showToast("Harap masukkan nama santri!", "error"); return; }
+    if (listSantri.map(s=>s.toLowerCase()).includes(nama.toLowerCase())) {
+        showToast("Nama santri sudah ada dalam daftar!", "error"); return;
+    }
+    listSantri.push(nama);
+    localStorage.setItem("tahfidzSantriList", JSON.stringify(listSantri));
+    populateSantriDatalist();
+    inp.value = "";
+    showToast(`Santri ${nama} berhasil ditambahkan!`, "success");
+}
+
+// ============================================================
+//  TOGGLE LABEL FORM
+// ============================================================
+function toggleKategoriForm() {
+    const kat = document.getElementById("kategori").value;
+    if (kat === "Al-Quran") {
+        document.getElementById("lblJudul").textContent = "Surah / Halaman";
+        document.getElementById("judul").placeholder = "Misal: An-Naba / Hal 582";
+        document.getElementById("lblCapaian").textContent = "Range Ayat / Detail";
+        document.getElementById("capaianDetail").placeholder = "Misal: 1 - 20";
+        document.getElementById("lblAngka").textContent = "Total Jumlah Ayat";
+        document.getElementById("jumlahAngka").placeholder = "Misal: 20";
+    } else {
+        document.getElementById("lblJudul").textContent = "Nama Kitab Mutun";
+        document.getElementById("judul").placeholder = "Misal: Matan Al-Jazariyah";
+        document.getElementById("lblCapaian").textContent = "Range Bait / Detail";
+        document.getElementById("capaianDetail").placeholder = "Misal: Bait 1 - 15";
+        document.getElementById("lblAngka").textContent = "Total Jumlah Bait";
+        document.getElementById("jumlahAngka").placeholder = "Misal: 15";
+    }
+}
+
+// ============================================================
+//  NAVIGASI HALAMAN
+// ============================================================
+function switchPage(pageId, btn) {
+    document.querySelectorAll(".page-content").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (pageId === "pageCapaian") renderSantriCapaian();
+}
+
+// ============================================================
+//  RENDER TABEL RIWAYAT
+// ============================================================
+function renderTabelUtama() {
+    const tbody = document.getElementById("listSetoran");
+    tbody.innerHTML = "";
+
+    if (dataSetoran.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">--</div>
+                        <p>Belum ada riwayat setoran tersimpan.</p>
+                    </div>
+                </td>
+            </tr>`;
+        return;
+    }
+
+    dataSetoran.forEach((item, index) => {
+        const katBadge = item.kategori === "Al-Quran" ? "badge-quran" : "badge-mutun";
+        const unit = item.kategori === "Al-Quran" ? "Ayat" : "Bait";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td class="td-mono">${item.tanggal}</td>
+            <td><strong>${item.nama}</strong></td>
+            <td><span class="badge ${katBadge}">${item.kategori}</span></td>
+            <td>${item.judul}</td>
+            <td>${item.capaianDetail} <span style="color:var(--text-muted);font-size:0.78rem;">(${item.jumlahAngka} ${unit})</span></td>
+            <td><span class="badge ${getBadgeClass(item.status)}">${item.status}</span></td>
+            <td style="color:var(--text-muted); max-width:160px; overflow:hidden; text-overflow:ellipsis;">${item.catatan || '-'}</td>
+            <td>
+                <button class="btn-edit" onclick="editData(${index})">Edit</button>
+                <button class="btn-danger" onclick="hapusData(${index})">Hapus</button>
+            </td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+// ============================================================
+//  SUBMIT FORM
+// ============================================================
+document.getElementById("formZiyadah").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const namaTerpilih = document.getElementById("santriInput").value.trim();
+
+    if (!listSantri.map(s=>s.toLowerCase()).includes(namaTerpilih.toLowerCase())) {
+        showToast("Nama santri tidak ditemukan. Tambahkan santri baru terlebih dahulu.", "error");
+        return;
+    }
+
+    const editIndex = parseInt(document.getElementById("editIndex").value);
+    const namaResmi = listSantri.find(s => s.toLowerCase() === namaTerpilih.toLowerCase());
+
+    const newEntry = {
+        tanggal: new Date().toLocaleDateString("id-ID"),
+        nama: namaResmi,
+        kategori: document.getElementById("kategori").value,
+        judul: document.getElementById("judul").value,
+        capaianDetail: document.getElementById("capaianDetail").value,
+        jumlahAngka: parseInt(document.getElementById("jumlahAngka").value) || 0,
+        status: document.getElementById("status").value,
+        catatan: document.getElementById("catatan").value
+    };
+
+    if (editIndex === -1) {
+        dataSetoran.unshift(newEntry);
+        showToast("Setoran berhasil disimpan!", "success");
+    } else {
+        newEntry.tanggal = dataSetoran[editIndex].tanggal;
+        dataSetoran[editIndex] = newEntry;
+        batalEdit();
+        showToast("Setoran berhasil diperbarui!", "success");
+    }
+
+    localStorage.setItem("tahfidzData", JSON.stringify(dataSetoran));
+    document.getElementById("formZiyadah").reset();
+    toggleKategoriForm();
+    renderTabelUtama();
+});
+
+// ============================================================
+//  EDIT & HAPUS
+// ============================================================
+function editData(index) {
+    const item = dataSetoran[index];
+    document.getElementById("editIndex").value = index;
+    document.getElementById("santriInput").value = item.nama;
+    document.getElementById("kategori").value = item.kategori;
+    toggleKategoriForm();
+    document.getElementById("judul").value = item.judul;
+    document.getElementById("capaianDetail").value = item.capaianDetail;
+    document.getElementById("jumlahAngka").value = item.jumlahAngka;
+    document.getElementById("status").value = item.status;
+    document.getElementById("catatan").value = item.catatan || "";
+    document.getElementById("formTitle").textContent = "Edit Setoran Santri";
+    document.getElementById("formTitleIcon").textContent = "E";
+    document.getElementById("btnSubmit").textContent = "Update Setoran";
+    document.getElementById("btnBatalEdit").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function batalEdit() {
+    document.getElementById("editIndex").value = "-1";
+    document.getElementById("formTitle").textContent = "Input Setoran Baru";
+    document.getElementById("formTitleIcon").textContent = "+";
+    document.getElementById("btnSubmit").textContent = "Simpan Setoran";
+    document.getElementById("btnBatalEdit").classList.add("hidden");
+    document.getElementById("formZiyadah").reset();
+    toggleKategoriForm();
+}
+
+function hapusData(index) {
+    if (confirm("Yakin mau menghapus data setoran ini?")) {
+        dataSetoran.splice(index, 1);
+        localStorage.setItem("tahfidzData", JSON.stringify(dataSetoran));
+        renderTabelUtama();
+        showToast("Data berhasil dihapus.", "info");
+    }
+}
+
+// ============================================================
+//  CAPAIAN SANTRI GRID
+// ============================================================
+function renderSantriCapaian(filterText = "") {
+    const grid = document.getElementById("santriGrid");
+    grid.innerHTML = "";
+
+    const filtered = [...listSantri]
+        .sort()
+        .filter(n => n.toLowerCase().includes(filterText.toLowerCase()));
+
+    if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;"><div class="empty-state"><div class="empty-state-icon">?</div><p>Nama santri tidak ditemukan.</p></div></div>`;
+        return;
+    }
+
+    filtered.forEach(nama => {
+        const qList = dataSetoran.filter(d => d.nama === nama && d.kategori === "Al-Quran" && d.status === "Lancar");
+        const totalAyat = qList.reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+        const mList = dataSetoran.filter(d => d.nama === nama && d.kategori === "Mutun" && d.status === "Lancar");
+        const totalBait = mList.reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+
+        const card = document.createElement("div");
+        card.className = "santri-card";
+        card.onclick = () => openModalDetail(nama);
+
+        card.innerHTML = `
+            <div class="santri-card-header">
+                <div class="santri-avatar">${getInitials(nama)}</div>
+                <div class="santri-card-name">${nama}</div>
+            </div>
+            <div class="capaian-row">
+                <div class="capaian-pill">
+                    <div class="cp-label">Al-Qur'an</div>
+                    <div><span class="cp-val">${totalAyat}</span> <span class="cp-unit">Ayat</span></div>
+                </div>
+                <div class="capaian-pill">
+                    <div class="cp-label">Mutun</div>
+                    <div><span class="cp-val">${totalBait}</span> <span class="cp-unit">Bait</span></div>
+                </div>
+            </div>
+            <div class="santri-card-footer">Klik untuk riwayat lengkap &rsaquo;</div>`;
+
+        grid.appendChild(card);
+    });
+}
+
+function filterSantriCapaian() {
+    renderSantriCapaian(document.getElementById("searchCapaianInput").value);
+}
+
+// ============================================================
+//  MODAL DETAIL
+// ============================================================
+function openModalDetail(nama) {
+    _modalSantriNama = nama;
+    _modalSantriRiwayat = dataSetoran.filter(d => d.nama === nama);
+
+    const totalAyat = dataSetoran.filter(d => d.nama === nama && d.kategori === "Al-Quran" && d.status === "Lancar")
+                                  .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+    const totalBait = dataSetoran.filter(d => d.nama === nama && d.kategori === "Mutun" && d.status === "Lancar")
+                                  .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+
+    let tabelHtml = "";
+    if (_modalSantriRiwayat.length === 0) {
+        tabelHtml = `<div class="empty-state"><div class="empty-state-icon">--</div><p>Belum ada riwayat setoran untuk santri ini.</p></div>`;
+    } else {
+        const rows = _modalSantriRiwayat.map(item => {
+            const unit = item.kategori === "Al-Quran" ? "Ayat" : "Bait";
+            return `
+                <tr>
+                    <td class="td-mono">${item.tanggal}</td>
+                    <td><span class="badge ${item.kategori === 'Al-Quran' ? 'badge-quran' : 'badge-mutun'}">${item.kategori}</span></td>
+                    <td>${item.judul}</td>
+                    <td>${item.capaianDetail} <span style="color:var(--text-muted);font-size:0.78rem;">(${item.jumlahAngka} ${unit})</span></td>
+                    <td><span class="badge ${getBadgeClass(item.status)}">${item.status}</span></td>
+                    <td style="color:var(--text-muted);">${item.catatan || '-'}</td>
+                </tr>`;
+        }).join("");
+
+        tabelHtml = `
+            <div class="table-responsive">
+                <table>
+                    <thead><tr>
+                        <th>Tanggal</th><th>Kategori</th><th>Judul/Kitab</th>
+                        <th>Capaian</th><th>Status</th><th>Catatan</th>
+                    </tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    document.getElementById("modalBody").innerHTML = `
+        <div class="modal-santri-header">
+            <div class="modal-avatar">${getInitials(nama)}</div>
+            <div>
+                <div class="modal-santri-name">${nama}</div>
+                <div class="modal-santri-date">Dicetak: ${getTanggalHari()}</div>
+            </div>
+        </div>
+        <div class="modal-stat-row">
+            <div class="modal-stat quran">
+                <div class="stat-label">Total Tahfidz Al-Qur'an</div>
+                <div><span class="stat-val">${totalAyat}</span><span class="stat-unit">Ayat</span></div>
+            </div>
+            <div class="modal-stat mutun">
+                <div class="stat-label">Total Tahfidz Mutun</div>
+                <div><span class="stat-val">${totalBait}</span><span class="stat-unit">Bait</span></div>
+            </div>
+        </div>
+        <div class="modal-riwayat-title">Riwayat Setoran</div>
+        ${tabelHtml}`;
+
+    document.getElementById("modalDetail").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("modalDetail").style.display = "none";
+}
+
+window.onclick = (e) => {
+    if (e.target === document.getElementById("modalDetail")) closeModal();
+};
+
+// ============================================================
+//  EXPORT EXCEL — RIWAYAT SELURUH KELAS
+// ============================================================
+function exportExcelRiwayat() {
+    if (dataSetoran.length === 0) {
+        showToast("Belum ada data setoran untuk diexport!", "error");
+        return;
+    }
+
+    // Baris header kustom
+    const headers = [
+        "No", "Tanggal", "Nama Santri", "Kategori",
+        "Surah / Kitab", "Capaian Detail", "Jumlah (Ayat/Bait)",
+        "Kualitas Setoran", "Catatan Ustadz"
+    ];
+
+    const rows = dataSetoran.map((item, i) => [
+        i + 1,
+        item.tanggal,
+        item.nama,
+        item.kategori,
+        item.judul,
+        item.capaianDetail,
+        item.jumlahAngka,
+        item.status,
+        item.catatan || ""
+    ]);
+
+    // Buat sheet dari array of arrays
+    const wsData = [headers, ...rows];
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Lebar kolom
+    ws["!cols"] = [
+        { wch: 5 },  // No
+        { wch: 14 }, // Tanggal
+        { wch: 30 }, // Nama Santri
+        { wch: 18 }, // Kategori
+        { wch: 22 }, // Surah/Kitab
+        { wch: 20 }, // Capaian Detail
+        { wch: 18 }, // Jumlah
+        { wch: 18 }, // Status
+        { wch: 30 }  // Catatan
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Riwayat Setoran");
+
+    // Sheet rekapitulasi per santri
+    const rekapHeaders = ["Nama Santri", "Total Ayat Al-Qur'an (Lancar)", "Total Bait Mutun (Lancar)", "Total Setoran"];
+    const rekapRows = [...listSantri].sort().map(nama => {
+        const totalAyat = dataSetoran.filter(d => d.nama === nama && d.kategori === "Al-Quran" && d.status === "Lancar")
+                                     .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+        const totalBait = dataSetoran.filter(d => d.nama === nama && d.kategori === "Mutun" && d.status === "Lancar")
+                                     .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+        const totalSetoran = dataSetoran.filter(d => d.nama === nama).length;
+        return [nama, totalAyat, totalBait, totalSetoran];
+    });
+
+    const wsRekap = XLSX.utils.aoa_to_sheet([rekapHeaders, ...rekapRows]);
+    wsRekap["!cols"] = [{ wch: 32 }, { wch: 26 }, { wch: 24 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, wsRekap, "Rekap Capaian");
+
+    const tgl = new Date().toLocaleDateString("id-ID").replace(/\//g, "-");
+    XLSX.writeFile(wb, `Laporan_Riwayat_Setoran_${tgl}.xlsx`);
+    showToast("File Excel berhasil diunduh!", "success");
+}
+
+// ============================================================
+//  EXPORT EXCEL — PER SANTRI (DARI MODAL)
+// ============================================================
+function exportExcelSantri() {
+    if (!_modalSantriNama) {
+        showToast("Buka detail santri terlebih dahulu!", "error");
+        return;
+    }
+
+    const nama = _modalSantriNama;
+    const riwayat = _modalSantriRiwayat;
+
+    if (riwayat.length === 0) {
+        showToast("Santri ini belum memiliki riwayat setoran!", "error");
+        return;
+    }
+
+    // Sheet 1: Info Ringkasan
+    const totalAyat = riwayat.filter(d => d.kategori === "Al-Quran" && d.status === "Lancar")
+                             .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+    const totalBait = riwayat.filter(d => d.kategori === "Mutun" && d.status === "Lancar")
+                             .reduce((a, c) => a + (c.jumlahAngka || 0), 0);
+
+    const ringkasanData = [
+        ["Laporan Hafalan Santri"],
+        ["Nama Santri", nama],
+        ["Tanggal Cetak", getTanggalHari()],
+        [],
+        ["RINGKASAN CAPAIAN"],
+        ["Total Tahfidz Al-Qur'an (Lancar)", totalAyat, "Ayat"],
+        ["Total Tahfidz Mutun Ilmiyyah (Lancar)", totalBait, "Bait"],
+        ["Total Setoran Keseluruhan", riwayat.length, "Setoran"]
+    ];
+
+    const wsRingkasan = XLSX.utils.aoa_to_sheet(ringkasanData);
+    wsRingkasan["!cols"] = [{ wch: 36 }, { wch: 14 }, { wch: 10 }];
+
+    // Sheet 2: Riwayat Lengkap
+    const headers = ["No", "Tanggal", "Kategori", "Surah / Kitab", "Capaian Detail", "Jumlah (Ayat/Bait)", "Kualitas", "Catatan"];
+    const rows = riwayat.map((item, i) => [
+        i + 1,
+        item.tanggal,
+        item.kategori,
+        item.judul,
+        item.capaianDetail,
+        item.jumlahAngka,
+        item.status,
+        item.catatan || ""
+    ]);
+
+    const wsRiwayat = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    wsRiwayat["!cols"] = [
+        { wch: 5 }, { wch: 14 }, { wch: 18 }, { wch: 24 },
+        { wch: 20 }, { wch: 16 }, { wch: 16 }, { wch: 30 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, wsRingkasan, "Ringkasan");
+    XLSX.utils.book_append_sheet(wb, wsRiwayat, "Riwayat Setoran");
+
+    const tgl = new Date().toLocaleDateString("id-ID").replace(/\//g, "-");
+    const namaFile = nama.replace(/\s+/g, "_");
+    XLSX.writeFile(wb, `Hafalan_${namaFile}_${tgl}.xlsx`);
+    showToast(`Excel ${nama} berhasil diunduh!`, "success");
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+populateSantriDatalist();
+renderTabelUtama();
+toggleKategoriForm();
+</script>
+</body>
+</html>
